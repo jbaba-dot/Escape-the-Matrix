@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escape the Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00ff41;
+    --green-dim: #00b32c;
+    --green-dark: #003d0e;
+    --cyan: #00e5ff;
+    --red: #ff2d55;
+    --bg: #020c02;
+    --surface: rgba(0,255,65,0.04);
+    --surface2: rgba(0,255,65,0.08);
+    --border: rgba(0,255,65,0.18);
+    --text: #b8ffc8;
+    --text-dim: #4a8f57;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ── MATRIX CANVAS ── */
+  #matrix-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.13;
+    pointer-events: none;
+  }
+
+  /* ── CIRCUIT OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(2,12,2,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 64px;
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 18px var(--green);
+    letter-spacing: 2px;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    padding: 6px 18px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    transition: all 0.25s;
+    letter-spacing: 1px;
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--green);
+    border-color: var(--border);
+    background: var(--surface);
+    text-shadow: 0 0 8px var(--green);
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 7rem 2rem 5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-top: 10rem;
+  }
+
+  .glitch-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.2rem, 6vw, 4.8rem);
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 30px var(--green), 0 0 60px rgba(0,255,65,0.3);
+    letter-spacing: 4px;
+    line-height: 1.15;
+    position: relative;
+    animation: glitch 6s infinite;
+  }
+
+  @keyframes glitch {
+    0%, 90%, 100% { clip-path: none; transform: none; }
+    91% { clip-path: inset(20% 0 60% 0); transform: translate(-3px, 0); color: var(--cyan); }
+    92% { clip-path: inset(60% 0 10% 0); transform: translate(3px, 0); }
+    93% { clip-path: none; transform: none; color: var(--green); }
+  }
+
+  .hero-sub {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-top: 1.2rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .scroll-cta {
+    margin-top: 3.5rem;
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--green);
+    border: 1px solid var(--green);
+    padding: 12px 32px;
+    letter-spacing: 3px;
+    text-decoration: none;
+    transition: all 0.3s;
+    box-shadow: 0 0 14px rgba(0,255,65,0.2);
+  }
+  .scroll-cta:hover {
+    background: var(--green);
+    color: var(--bg);
+    box-shadow: 0 0 30px rgba(0,255,65,0.5);
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+    font-weight: 700;
+    color: var(--green);
+    text-shadow: 0 0 20px rgba(0,255,65,0.4);
+    margin-bottom: 0.6rem;
+    letter-spacing: 2px;
+  }
+
+  .section-line {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), transparent);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── PART 1: INFOGRAPHIC ── */
+  .danger-intro {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    padding: 1.4rem 1.8rem;
+    margin-bottom: 2.5rem;
+    font-size: 1.05rem;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.6rem 1.4rem;
+    border-radius: 2px;
+    text-align: center;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+  }
+
+  .stat-card:hover {
+    border-color: rgba(255,45,85,0.4);
+    background: rgba(255,45,85,0.06);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(255,45,85,0.1);
+  }
+
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--red);
+    text-shadow: 0 0 16px rgba(255,45,85,0.5);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.92rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .danger-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.4rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .danger-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.6rem;
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .danger-card:hover {
+    background: var(--surface2);
+    border-color: rgba(0,229,255,0.3);
+    box-shadow: 0 0 24px rgba(0,229,255,0.07);
+  }
+
+  .danger-icon {
+    font-size: 2rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .danger-card h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.88rem;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    margin-bottom: 0.6rem;
+    text-transform: uppercase;
+  }
+
+  .danger-card p {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .reality-check {
+    background: linear-gradient(135deg, rgba(0,255,65,0.05), rgba(0,229,255,0.05));
+    border: 1px solid var(--border);
+    padding: 2rem 2.2rem;
+    margin-top: 1rem;
+  }
+
+  .reality-check h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--green);
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+
+  .reality-check ul {
+    list-style: none;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .reality-check ul li {
+    padding-left: 1.4rem;
+    position: relative;
+    color: var(--text);
+    font-size: 0.97rem;
+  }
+
+  .reality-check ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--green);
+  }
+
+  /* ── PART 2: STEPS ── */
+  .steps-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .step-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.2rem 1.6rem;
+    user-select: none;
+  }
+
+  .step-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 14px rgba(0,255,65,0.4);
+    min-width: 2rem;
+    text-align: center;
+  }
+
+  .step-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.92rem;
+    color: var(--text);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    flex: 1;
+  }
+
+  .step-arrow {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    transition: transform 0.3s;
+  }
+
+  .step-item.open .step-arrow { transform: rotate(90deg); color: var(--green); }
+
+  .step-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+
+  .step-item.open .step-body { max-height: 300px; }
+  .step-item.open { border-color: rgba(0,255,65,0.35); background: var(--surface2); }
+
+  .step-content {
+    padding: 0 1.6rem 1.4rem 1.6rem;
+    color: var(--text-dim);
+    font-size: 0.97rem;
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 1.2rem;
+    margin-top: 0;
+  }
+
+  /* ── CHALLENGES ── */
+  .challenges-heading {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 1.4rem;
+    border-left: 3px solid var(--cyan);
+    padding-left: 0.8rem;
+  }
+
+  /* Streak */
+  .streak-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .streak-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.05rem;
+    color: var(--green);
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+  }
+
+  .streak-desc {
+    color: var(--text-dim);
+    font-size: 0.92rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .streak-days {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .day-btn {
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .day-btn .day-label { font-size: 0.58rem; letter-spacing: 1px; }
+
+  .day-btn:hover { border-color: var(--green); color: var(--green); }
+
+  .day-btn.completed {
+    background: rgba(0,255,65,0.15);
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 12px rgba(0,255,65,0.2);
+  }
+
+  .day-btn.completed::after { content: '✓'; font-size: 1rem; display: block; }
+  .day-btn.completed .day-num { display: none; }
+
+  .streak-counter {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    color: var(--green);
+    text-shadow: 0 0 16px rgba(0,255,65,0.5);
+    display: inline-block;
+    margin-right: 0.5rem;
+  }
+
+  .streak-label { color: var(--text-dim); font-size: 0.85rem; letter-spacing: 2px; }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid rgba(255,45,85,0.3);
+    color: rgba(255,45,85,0.7);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    padding: 5px 14px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    margin-left: 1rem;
+    transition: all 0.25s;
+  }
+
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* Journal */
+  .journal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .journal-prompt {
+    background: rgba(0,229,255,0.05);
+    border-left: 3px solid var(--cyan);
+    padding: 1rem 1.2rem;
+    margin-bottom: 1rem;
+    font-style: italic;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+
+  .journal-textarea {
+    width: 100%;
+    min-height: 100px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    padding: 1rem;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.25s;
+    line-height: 1.7;
+  }
+
+  .journal-textarea:focus { border-color: rgba(0,229,255,0.4); }
+
+  .prompt-nav {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .prompt-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .prompt-dot.active { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+  /* App Restrictions */
+  .restriction-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .restriction-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.4rem;
+    transition: all 0.3s;
+  }
+  .restriction-card:hover {
+    border-color: rgba(0,229,255,0.3);
+    transform: translateY(-2px);
+  }
+
+  .restriction-card h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.78rem;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  .restriction-card p { color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; }
+
+  /* ── PART 3: SUPPORT ── */
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 3rem;
+  }
+
+  .app-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.6rem;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .app-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .app-card:hover {
+    border-color: rgba(0,255,65,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,255,65,0.07);
+  }
+
+  .app-card:hover::after { transform: scaleX(1); }
+
+  .app-icon { font-size: 1.8rem; margin-bottom: 0.8rem; display: block; }
+
+  .app-card h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.82rem;
+    color: var(--green);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .app-card .platform {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-bottom: 0.7rem;
+  }
+
+  .app-card p { color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; }
+
+  .app-link {
+    display: inline-block;
+    margin-top: 0.8rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--green);
+    text-decoration: none;
+    letter-spacing: 2px;
+    border-bottom: 1px solid var(--green-dark);
+    transition: border-color 0.2s;
+  }
+  .app-link:hover { border-color: var(--green); }
+
+  .therapy-section {
+    background: linear-gradient(135deg, rgba(0,229,255,0.04), rgba(0,255,65,0.04));
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 2.2rem;
+    margin-bottom: 2rem;
+  }
+
+  .therapy-section h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.4rem;
+  }
+
+  .therapy-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .therapy-link-card {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(0,229,255,0.15);
+    padding: 1.2rem 1.4rem;
+    transition: all 0.3s;
+  }
+
+  .therapy-link-card:hover { border-color: rgba(0,229,255,0.4); }
+
+  .therapy-link-card h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.78rem;
+    color: var(--cyan);
+    letter-spacing: 1.5px;
+    margin-bottom: 0.4rem;
+  }
+
+  .therapy-link-card p { color: var(--text-dim); font-size: 0.87rem; margin-bottom: 0.6rem; }
+
+  .therapy-link-card a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--cyan);
+    text-decoration: none;
+    letter-spacing: 1px;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+
+  .therapy-link-card a:hover { opacity: 1; }
+
+  .crisis-box {
+    background: rgba(255,45,85,0.06);
+    border: 1px solid rgba(255,45,85,0.3);
+    padding: 1.6rem 1.8rem;
+    margin-top: 1.5rem;
+  }
+
+  .crisis-box h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    color: var(--red);
+    letter-spacing: 2px;
+    margin-bottom: 0.6rem;
+  }
+
+  .crisis-box p { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 0.4rem; }
+
+  .crisis-box strong { color: var(--text); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+  }
+
+  /* ── SAVE BTN ── */
+  .save-btn {
+    background: transparent;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    padding: 8px 20px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 1rem;
+    transition: all 0.25s;
+    display: inline-block;
+  }
+
+  .save-btn:hover {
+    background: var(--green);
+    color: var(--bg);
+    box-shadow: 0 0 20px rgba(0,255,65,0.3);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.7s ease both; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    height: 2px;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    z-index: 99;
+    transition: width 0.1s;
+  }
+
+  @media (max-width: 600px) {
+    nav { padding: 0 1rem; }
+    .nav-links a { padding: 5px 10px; font-size: 0.72rem; }
+    .nav-logo { font-size: 0.9rem; }
+    section { padding: 6rem 1.2rem 4rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+<div class="progress-bar" id="progress"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">ESCAPE_MATRIX</a>
+  <ul class="nav-links">
+    <li><a href="#part1" id="nav1">01_DANGERS</a></li>
+    <li><a href="#part2" id="nav2">02_CHALLENGES</a></li>
+    <li><a href="#part3" id="nav3">03_SUPPORT</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="glitch-title fade-up">ESCAPE<br>THE MATRIX</div>
+  <p class="hero-sub fade-up delay-2">Break free from the social comparison trap</p>
+  <a href="#part1" class="scroll-cta fade-up delay-3">INITIALIZE SEQUENCE ▸</a>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PART 1: DANGERS -->
+<section id="part1">
+  <p class="section-tag">01 / INFOGRAPHIC</p>
+  <h2 class="section-title">THE COMPARISON TRAP</h2>
+  <div class="section-line"></div>
+
+  <div class="danger-intro fade-up">
+    ⚠ &nbsp;Social media presents a <strong>curated illusion</strong> — a highlight reel mistaken for reality. When you compare your behind-the-scenes to someone else's best moments, you lose every time. The algorithm is designed to keep you comparing, scrolling, and feeling inadequate. Here's what that's actually doing to you.
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid fade-up delay-1">
+    <div class="stat-card">
+      <span class="stat-num">70%</span>
+      <span class="stat-label">of teens feel worse about themselves after scrolling</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">4.9h</span>
+      <span class="stat-label">average daily screen time among young adults</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">3×</span>
+      <span class="stat-label">higher anxiety risk with heavy social media use</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">60%</span>
+      <span class="stat-label">of users compare their lives to others daily</span>
+    </div>
+  </div>
+
+  <!-- Danger Cards -->
+  <div class="danger-cards fade-up delay-2">
+    <div class="danger-card">
+      <span class="danger-icon">🧠</span>
+      <h3>Mental Health Erosion</h3>
+      <p>Constant exposure to idealized images rewires your self-perception. Studies link heavy social media use to depression, anxiety, and reduced self-worth — especially when tied to upward social comparison.</p>
+    </div>
+    <div class="danger-card">
+      <span class="danger-icon">👁️</span>
+      <h3>The Illusion of Reality</h3>
+      <p>Filters, editing apps, and selective posting craft a false narrative. Nobody posts their failures, breakdowns, or mundane days. What you see online is a performance — not a life.</p>
+    </div>
+    <div class="danger-card">
+      <span class="danger-icon">📉</span>
+      <h3>Productivity Drain</h3>
+      <p>Each notification spike triggers dopamine. Each scroll session trains distraction. The average person checks their phone 96 times a day — time and focus stolen from real goals and real relationships.</p>
+    </div>
+    <div class="danger-card">
+      <span class="danger-icon">⚖️</span>
+      <h3>Judging Without Context</h3>
+      <p>When you judge someone's worth by their follower count, aesthetics, or lifestyle content, you're evaluating a character — not a person. And when you let others judge you that way, you surrender your power.</p>
+    </div>
+    <div class="danger-card">
+      <span class="danger-icon">🔒</span>
+      <h3>Identity Hijacking</h3>
+      <p>Chasing likes and validation shapes your choices, style, opinions, and ambitions to fit an audience. Over time, you stop living for yourself and start performing for others.</p>
+    </div>
+    <div class="danger-card">
+      <span class="danger-icon">🔁</span>
+      <h3>The Endless Cycle</h3>
+      <p>You compare → feel inadequate → seek validation → post → compare again. The algorithm profits from this loop. Every refresh keeps you trapped. The exit isn't a feature — you have to build it yourself.</p>
+    </div>
+  </div>
+
+  <!-- Reality Check -->
+  <div class="reality-check fade-up delay-3">
+    <h3>⚡ Reality Check</h3>
+    <ul>
+      <li>Influencers with "perfect" lives often report the highest rates of loneliness and anxiety</li>
+      <li>A photo takes seconds — the months of effort, failure, and self-doubt behind it are invisible</li>
+      <li>Follower counts and likes measure engagement algorithms, not human value</li>
+      <li>Most "successful" accounts you envy are run as full-time businesses with teams, budgets, and branding strategies</li>
+      <li>The people you're comparing yourself to are also comparing themselves to someone else</li>
+    </ul>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PART 2: CHALLENGES -->
+<section id="part2">
+  <p class="section-tag">02 / CHALLENGES</p>
+  <h2 class="section-title">THE 5-STEP PROTOCOL</h2>
+  <div class="section-line"></div>
+  <p style="color:var(--text-dim); margin-bottom:2rem; font-size:0.97rem;">These five steps are your framework for reclaiming control. Click each to expand.</p>
+
+  <div class="steps-container">
+    <div class="step-item" onclick="toggleStep(this)">
+      <div class="step-header">
+        <div class="step-num">01</div>
+        <div class="step-name">Awareness</div>
+        <div class="step-arrow">▸</div>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          You can't escape a trap you don't know you're in. Start by honestly tracking how social media makes you feel — before, during, and after use. Notice when you catch yourself comparing. Name the emotion. Notice the trigger. Awareness isn't judgment; it's data. Keep a simple log for one week: what app, how long, how you felt. This data will shock you — and motivate everything that follows.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-item" onclick="toggleStep(this)">
+      <div class="step-header">
+        <div class="step-num">02</div>
+        <div class="step-name">Setting Boundaries</div>
+        <div class="step-arrow">▸</div>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          Boundaries aren't restrictions — they're permissions you give yourself to live better. Set hard time limits: no phone in the first 30 minutes of your morning, no screens 1 hour before bed, no social media during meals. Designate phone-free zones: bedroom, bathroom, and any space where you want to be present. These micro-rules compound into radical freedom over time. Write them down and treat them like appointments you can't cancel.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-item" onclick="toggleStep(this)">
+      <div class="step-header">
+        <div class="step-num">03</div>
+        <div class="step-name">Unfollow / Restrict</div>
+        <div class="step-arrow">▸</div>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          Curate your feed like you curate your diet. If an account consistently makes you feel worse about yourself, unfollow — no guilt required. Use "Restrict" features to mute without confrontation. Replace accounts that trigger comparison with ones that spark curiosity, education, or genuine inspiration. Ask one question about every account you follow: "Does this add value to my life, or does it just add noise?" Your feed is your mental environment. Design it intentionally.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-item" onclick="toggleStep(this)">
+      <div class="step-header">
+        <div class="step-num">04</div>
+        <div class="step-name">Focus on the Real</div>
+        <div class="step-arrow">▸</div>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          Reconnect with the physical, tangible, and present. Schedule face-to-face time with people you care about. Pursue hobbies that don't have an audience. Go outside without your phone. Cook a meal. Read a physical book. The more you invest in real-world experiences, the less you need the simulated ones. Real connection — unfiltered, imperfect, alive — fills the void that scrolling never can.
+        </div>
+      </div>
+    </div>
+
+    <div class="step-item" onclick="toggleStep(this)">
+      <div class="step-header">
+        <div class="step-num">05</div>
+        <div class="step-name">Redefine Success</div>
+        <div class="step-arrow">▸</div>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          The matrix defines success as visibility, followers, status, and aesthetics. Your definition should be yours alone. Write out what a genuinely good day looks like — not for a camera, but for your body, mind, and relationships. Track growth in real metrics: energy levels, depth of sleep, quality of conversations, creative output. When your definition of winning changes, the comparison trap loses its power. You can't lose a game you've stopped playing.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STREAK CHALLENGE -->
+  <div style="height:1.5rem;"></div>
+  <p class="challenges-heading">7-DAY DIGITAL DETOX STREAK</p>
+
+  <div class="streak-box">
+    <div class="streak-title">DAILY CHECK-IN</div>
+    <p class="streak-desc">Complete your daily challenge and tap the day to mark it done. Come back each day to keep your streak alive.</p>
+
+    <div style="margin-bottom:1.2rem;">
+      <span class="streak-counter" id="streak-count">0</span>
+      <span class="streak-label">DAY STREAK</span>
+      <button class="reset-btn" onclick="resetStreak()">RESET</button>
+    </div>
+
+    <div class="streak-days" id="streak-days"></div>
+
+    <div id="streak-task" style="background:rgba(0,255,65,0.05); border:1px solid var(--border); padding:1rem 1.2rem; font-size:0.9rem; color:var(--text-dim); margin-top:0.5rem; font-style:italic;"></div>
+  </div>
+
+  <!-- JOURNALING -->
+  <p class="challenges-heading">JOURNALING</p>
+  <div class="journal-box">
+    <p style="color:var(--text-dim); font-size:0.9rem; margin-bottom:1rem;">Journaling rewires how you process your experiences offline. Use the prompts below — write freely, without editing yourself.</p>
+    <div class="prompt-nav" id="prompt-nav"></div>
+    <div class="journal-prompt" id="journal-prompt"></div>
+    <textarea class="journal-textarea" id="journal-text" placeholder="Start writing here..." rows="5"></textarea>
+    <button class="save-btn" onclick="saveEntry()">SAVE ENTRY</button>
+    <span id="save-confirm" style="font-family:'Share Tech Mono',monospace; font-size:0.72rem; color:var(--green); margin-left:1rem; opacity:0; transition:opacity 0.3s;">✓ SAVED</span>
+  </div>
+
+  <!-- APP RESTRICTIONS -->
+  <p class="challenges-heading">APP RESTRICTION TACTICS</p>
+  <div class="restriction-cards">
+    <div class="restriction-card">
+      <h4>🍎 iOS Screen Time</h4>
+      <p>Go to <strong>Settings → Screen Time</strong>. Set "App Limits" for social media categories. Enable "Downtime" to block apps during set hours (e.g., 10PM–8AM). Use a different person's passcode so you can't override it yourself.</p>
+    </div>
+    <div class="restriction-card">
+      <h4>🤖 Android Digital Wellbeing</h4>
+      <p>Go to <strong>Settings → Digital Wellbeing</strong>. Set daily timers per app. When the limit is hit, the app icon grays out. Enable "Bedtime mode" to wind down automatically each night.</p>
+    </div>
+    <div class="restriction-card">
+      <h4>📵 Gray Scale Mode</h4>
+      <p>Switch your phone display to grayscale. Color is a core part of apps' psychological hooks. A black-and-white screen dramatically reduces the urge to scroll — you can do this in Accessibility settings on both iOS and Android.</p>
+    </div>
+    <div class="restriction-card">
+      <h4>🗑️ Delete the Apps</h4>
+      <p>The most powerful tactic: delete the app. You can still use the browser version when truly needed, but the added friction of a non-native experience cuts casual, mindless usage by over 80% for most people.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PART 3: SUPPORT -->
+<section id="part3">
+  <p class="section-tag">03 / SUPPORT</p>
+  <h2 class="section-title">YOU'RE NOT ALONE</h2>
+  <div class="section-line"></div>
+  <p style="color:var(--text-dim); margin-bottom:2.5rem; font-size:0.97rem;">Real tools and real people exist to help you reclaim your attention, your identity, and your peace.</p>
+
+  <!-- Screen Time Apps -->
+  <p class="challenges-heading">SCREEN TIME & FOCUS APPS</p>
+  <div class="apps-grid">
+    <div class="app-card">
+      <span class="app-icon">🛡️</span>
+      <h3>Opal</h3>
+      <div class="platform">iOS · Android</div>
+      <p>Deep focus app that blocks distracting apps and websites during focus sessions. Features a "Deep Work" mode that's nearly impossible to override in the moment.</p>
+      <a href="https://www.opal.so" target="_blank" class="app-link">opal.so ↗</a>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🌳</span>
+      <h3>Forest</h3>
+      <div class="platform">iOS · Android</div>
+      <p>Stay focused by growing virtual trees. Leave the app and your tree dies. Earn coins to plant real trees. Gamifies digital discipline in a meaningful, feel-good way.</p>
+      <a href="https://www.forestapp.cc" target="_blank" class="app-link">forestapp.cc ↗</a>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🔒</span>
+      <h3>Freedom</h3>
+      <div class="platform">iOS · Android · Desktop</div>
+      <p>Block sites and apps across all devices simultaneously. Schedule recurring sessions, use "Locked Mode" to make blocks unbreakable, and sync blocks across phone, tablet, and computer.</p>
+      <a href="https://freedom.to" target="_blank" class="app-link">freedom.to ↗</a>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">⏱️</span>
+      <h3>One Sec</h3>
+      <div class="platform">iOS · Android</div>
+      <p>Adds a mindful pause before you open social apps — a breathing exercise and intention check. Creates a friction moment that breaks the unconscious reflex of app-opening.</p>
+      <a href="https://one-sec.app" target="_blank" class="app-link">one-sec.app ↗</a>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📊</span>
+      <h3>RescueTime</h3>
+      <div class="platform">iOS · Android · Desktop</div>
+      <p>Automatically tracks how you spend time online and generates detailed reports. Helps you understand your patterns before you try to change them.</p>
+      <a href="https://www.rescuetime.com" target="_blank" class="app-link">rescuetime.com ↗</a>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🧘</span>
+      <h3>Headspace</h3>
+      <div class="platform">iOS · Android</div>
+      <p>Guided meditation and mindfulness to rebuild focus and reduce the anxiety loop that feeds social media use. Particularly useful for morning routines to start screen-free.</p>
+      <a href="https://www.headspace.com" target="_blank" class="app-link">headspace.com ↗</a>
+    </div>
+  </div>
+
+  <!-- Therapy -->
+  <div class="therapy-section">
+    <h3>🤝 PROFESSIONAL HELP & THERAPY</h3>
+    <p style="color:var(--text-dim); font-size:0.95rem; margin-bottom:1.5rem;">There's no shame in reaching out. A therapist can help you unpack the deeper reasons behind compulsive social media use — often tied to self-worth, anxiety, or loneliness. These platforms make starting easier.</p>
+    <div class="therapy-links">
+      <div class="therapy-link-card">
+        <h4>BetterHelp</h4>
+        <p>Online therapy platform with licensed therapists available by text, chat, phone, or video on your schedule.</p>
+        <a href="https://www.betterhelp.com" target="_blank">betterhelp.com ↗</a>
+      </div>
+      <div class="therapy-link-card">
+        <h4>Talkspace</h4>
+        <p>Text-based therapy with licensed professionals. Flexible plans, insurance accepted. Great for building a consistent therapeutic relationship.</p>
+        <a href="https://www.talkspace.com" target="_blank">talkspace.com ↗</a>
+      </div>
+      <div class="therapy-link-card">
+        <h4>Psychology Today Finder</h4>
+        <p>Search for licensed therapists near you by specialty, insurance, cost, and availability. Filter by "anxiety," "self-esteem," or "technology addiction."</p>
+        <a href="https://www.psychologytoday.com/us/therapists" target="_blank">psychologytoday.com ↗</a>
+      </div>
+      <div class="therapy-link-card">
+        <h4>Open Path Collective</h4>
+        <p>Affordable in-person and online therapy for those without insurance or on a budget. Sessions from $30–$80.</p>
+        <a href="https://openpathcollective.org" target="_blank">openpathcollective.org ↗</a>
+      </div>
+      <div class="therapy-link-card">
+        <h4>NAMI Helpline</h4>
+        <p>Free mental health support, referrals, and resources from the National Alliance on Mental Illness. Available M–F 10AM–10PM ET.</p>
+        <a href="https://www.nami.org/help" target="_blank">nami.org/help ↗</a>
+      </div>
+      <div class="therapy-link-card">
+        <h4>7 Cups</h4>
+        <p>Free emotional support from trained listeners 24/7, plus affordable online therapy. Good for when you need to talk right now.</p>
+        <a href="https://www.7cups.com" target="_blank">7cups.com ↗</a>
+      </div>
+    </div>
+
+    <div class="crisis-box">
+      <h4>🚨 CRISIS RESOURCES</h4>
+      <p><strong>988 Suicide & Crisis Lifeline:</strong> Call or text 988 (US)</p>
+      <p><strong>Crisis Text Line:</strong> Text HOME to 741741</p>
+      <p><strong>International Association for Suicide Prevention:</strong> <a href="https://www.iasp.info/resources/Crisis_Centres/" target="_blank" style="color:var(--red); text-decoration:none;">iasp.info ↗</a></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--green); margin-bottom:0.5rem; text-shadow:0 0 10px rgba(0,255,65,0.3);">ESCAPE_MATRIX</div>
+  YOU ARE NOT YOUR FOLLOWERS. YOU ARE NOT YOUR FEED. YOU ARE REAL.
+</footer>
+
+<script>
+// ── MATRIX RAIN ──
+const canvas = document.getElementById('matrix-canvas');
+const ctx = canvas.getContext('2d');
+let cols, drops;
+
+function initMatrix() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  cols = Math.floor(canvas.width / 20);
+  drops = Array(cols).fill(1);
+}
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(2,12,2,0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#00ff41';
+  ctx.font = '14px Share Tech Mono';
+  const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ';
+  drops.forEach((y, i) => {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(char, i * 20, y * 20);
+    if (y * 20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  });
+}
+
+initMatrix();
+window.addEventListener('resize', initMatrix);
+setInterval(drawMatrix, 60);
+
+// ── PROGRESS BAR ──
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const total = document.body.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = (scrolled / total * 100) + '%';
+});
+
+// ── ACTIVE NAV ──
+const sections = ['part1','part2','part3'];
+const navLinks = { part1:'nav1', part2:'nav2', part3:'nav3' };
+window.addEventListener('scroll', () => {
+  const pos = window.scrollY + 120;
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (pos >= el.offsetTop && pos < el.offsetTop + el.offsetHeight) {
+      document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+      document.getElementById(navLinks[id])?.classList.add('active');
+    }
+  });
+});
+
+// ── STEP ACCORDION ──
+function toggleStep(el) {
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.step-item').forEach(s => s.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+
+// ── STREAK SYSTEM ──
+const TASKS = [
+  "No social media for 2 hours after waking up. Use that time for yourself.",
+  "Delete or disable one social media app for the full day.",
+  "Go 3 hours without checking your phone. Notice how it feels.",
+  "Spend 30 minutes doing something creative with no screen involved.",
+  "Have one conversation today with zero phone distractions — fully present.",
+  "Spend the whole evening (after 7PM) phone-free. Read, walk, or rest.",
+  "Reflect: What did you gain this week without the noise? Write it down."
+];
+
+function getStreak() {
+  return JSON.parse(localStorage.getItem('matrix_streak') || '{"days":[],"lastReset":null}');
+}
+
+function saveStreak(data) {
+  localStorage.setItem('matrix_streak', JSON.stringify(data));
+}
+
+function renderStreak() {
+  const data = getStreak();
+  const container = document.getElementById('streak-days');
+  const taskEl = document.getElementById('streak-task');
+  container.innerHTML = '';
+  let count = 0;
+
+  for (let i = 0; i < 7; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' + (data.days.includes(i) ? ' completed' : '');
+    const dayNames = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+    btn.innerHTML = `<span class="day-num">${i+1}</span><span class="day-label">${dayNames[i]}</span>`;
+    btn.onclick = () => toggleDay(i);
+    container.appendChild(btn);
+    if (data.days.includes(i)) count++;
+  }
+
+  document.getElementById('streak-count').textContent = count;
+
+  // Show today's task (first incomplete)
+  let todayTask = -1;
+  for (let i = 0; i < 7; i++) {
+    if (!data.days.includes(i)) { todayTask = i; break; }
+  }
+  if (todayTask >= 0) {
+    taskEl.textContent = `Day ${todayTask+1} Challenge: ${TASKS[todayTask]}`;
+  } else {
+    taskEl.textContent = '🎉 You completed the 7-day challenge! Reset to start again.';
+    taskEl.style.color = 'var(--green)';
+  }
+}
+
+function toggleDay(i) {
+  const data = getStreak();
+  const idx = data.days.indexOf(i);
+  if (idx > -1) data.days.splice(idx, 1);
+  else data.days.push(i);
+  saveStreak(data);
+  renderStreak();
+}
+
+function resetStreak() {
+  saveStreak({ days: [], lastReset: Date.now() });
+  renderStreak();
+}
+
+renderStreak();
+
+// ── JOURNALING ──
+const PROMPTS = [
+  "How did social media make you feel today? When did you feel best — online or offline?",
+  "What do you actually value in yourself that has nothing to do with how you appear to others?",
+  "Describe a moment this week where you felt genuinely connected — not digitally. What made it real?",
+  "What are you afraid people will think of the 'real' you that isn't filtered or curated?",
+  "If you deleted all social media tomorrow, what would you miss — and what would you gain?",
+  "Write about someone in your life (not online) who makes you feel good about yourself. Why?",
+  "What does your ideal day look like with no phone involved?"
+];
+
+let currentPrompt = 0;
+
+function renderPrompts() {
+  const nav = document.getElementById('prompt-nav');
+  nav.innerHTML = '';
+  PROMPTS.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'prompt-dot' + (i === currentPrompt ? ' active' : '');
+    dot.onclick = () => { currentPrompt = i; renderPrompts(); loadEntry(); };
+    nav.appendChild(dot);
+  });
+  document.getElementById('journal-prompt').textContent = PROMPTS[currentPrompt];
+}
+
+function loadEntry() {
+  const saved = localStorage.getItem('journal_' + currentPrompt) || '';
+  document.getElementById('journal-text').value = saved;
+}
+
+function saveEntry() {
+  const text = document.getElementById('journal-text').value;
+  localStorage.setItem('journal_' + currentPrompt, text);
+  const confirm = document.getElementById('save-confirm');
+  confirm.style.opacity = '1';
+  setTimeout(() => confirm.style.opacity = '0', 2000);
+}
+
+renderPrompts();
+loadEntry();
+</script>
+</body>
+</html>
